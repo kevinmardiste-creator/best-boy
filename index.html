@@ -889,8 +889,7 @@ async function monthPdf(ym){const say=t=>{const e=$('#mpm');if(e)e.textContent=t
    y+=36});
   if(!st.rows.length){tc('#64748b');doc.setFontSize(11);doc.text('Selles kuus pole meeskonna andmeid.',M,150)}
   y+=14;if(y>H-120){foot();doc.addPage();pg++;y=50}
-  doc.setFont('helvetica','bold');doc.setFontSize(12);tc('#0f172a');doc.text('Rikkumised ja hoiatused',M,y);y+=16;doc.setFontSize(9);
-  if(!st.inc.length){doc.setFont('helvetica','normal');tc('#16a34a');doc.text('Rikkumisi ei olnud.',M,y)}
+  if(st.inc.length){doc.setFont('helvetica','bold');doc.setFontSize(12);tc('#0f172a');doc.text('Rikkumised ja hoiatused',M,y);y+=16;doc.setFontSize(9);}
   st.inc.forEach(i=>{if(y>H-40){foot();doc.addPage();pg++;y=50}doc.setFont('helvetica','bold');tc('#0f172a');doc.text(i.d.slice(8)+'.'+i.d.slice(5,7)+'  '+i.name,M,y);doc.setFont('helvetica','normal');tc(i.lv=='red'?'#dc2626':'#d97706');doc.text(i.m,M+160,y,{maxWidth:W-2*M-160});y+=14});
   foot();
   const blob=doc.output('blob'),fn='kuuaruanne-'+ym+'.pdf';let D=null;try{if(typeof claude!='undefined')D=await claude.use('downloads')}catch(e){}
