@@ -913,7 +913,7 @@ function lsGet(id){try{const v=localStorage.getItem('bbimg_'+id)||'';if(v)IMGC[i
 async function imgDel(id){delete IMGC[id];lsImg(id,'');try{const d=await idb();d.transaction('i','readwrite').objectStore('i').delete(id)}catch(e){}}
 function schedRows(runs,H){
  const TM=/^(\d{1,2})[:.h](\d{2})(?!\d)/,B={};
- runs.forEach(r=>{const m=r.s.trim().match(TM);if(!m)return;const h=+m[1],mi=+m[2];if(h>29||mi>59)return;const k=Math.round(r.x/14);(B[k]=B[k]||[]).push({r,t:h*60+mi})});Object.keys(B).forEach(k=>{const n=String(+k+1);if(B[n]){B[k]=B[k].concat(B[n]);delete B[n]}});
+ runs.forEach(r=>{const m=r.s.trim().match(TM);if(!m)return;const h=+m[1],mi=+m[2];if(h>29||mi>59)return;const k=Math.round(r.x/14);(B[k]=B[k]||[]).push({r,t:h*60+mi})});Object.keys(B).forEach(k=>{const n=String(+k+1);if(B[k]&&B[n]){B[k]=B[k].concat(B[n]);delete B[n]}});
  let best=null,bs=0;
  Object.values(B).forEach(b0=>{const b=b0.filter(x=>!b0.some(z=>z!==x&&Math.abs(z.r.y-x.r.y)<3&&z.r.x<x.r.x));if(b.length<3)return;b.sort((a,c)=>a.r.y-c.r.y);let prev=-1,off=0,ok=0;const arr=b.map(x=>{let t=x.t+off;if(prev>=0&&t<prev-300){off+=1440;t=x.t+off}if(prev<0||t>=prev)ok++;prev=Math.max(prev,t);return {r:x.r,t}});if(ok>=3&&ok/b.length>=.6&&ok>bs){bs=ok;best=arr}});
  if(!best)return [];
