@@ -1552,14 +1552,17 @@ Object.assign(DS2,{
  shU:x=>x&&x.u&&x.u.toMillis?x.u.toMillis():0,
  shSave(){clearTimeout(DS2.shT);DS2.shT=setTimeout(()=>{try{const d={};SHC.forEach(c=>{const o=d[c]={};(SH.rem[c]||new Map()).forEach((x,id)=>o[id]={j:x.j,o:x.o,pid:x.pid,k:x.k,e:x.e})});localStorage.setItem(SH.ck,JSON.stringify({v:1,full:SH.full,t:SH.T,d}))}catch(e){try{localStorage.removeItem(SH.ck)}catch(x){}}},2000)},
  shGot(c){SH.got[c]=1;if(SHC.every(k=>SH.got[k])){SH.ready=1;clearTimeout(SH.ap);SH.ap=setTimeout(()=>shApply(),150);if(DS2.eco)setTimeout(DS2.ecoDet,3000)}DS2.shSave()},
+ shPj(){return TM.role&&TM.role!='admin'&&Array.isArray(TM.pj)?(TM.pj.length?TM.pj.slice(0,30):['-']):null},
+ shCol(c){const col=SY.fs.collection(c),L=DS2.shPj();if(!L||c=='calendar')return col;return c=='projects'?col.where(firebase.firestore.FieldPath.documentId(),'in',L):col.where('pid','in',L)},
  shErr(e){syMsg('☁ Ühiste andmete viga ('+(e&&e.code||'?')+')')}
 });
 function shStart(){try{DS2.sg=DS2.secs()}catch(e){}shStop();SHC=['calendar','gear','loans','projects','flags','pdays','psheets','tsheets'].concat(shMgr()?['pcrew']:[]);SH.rem={};SHC.forEach(c=>SH.rem[c]=new Map());SH.T={};
- const key='bbsh3:'+tmMe()+':'+(shMgr()?1:0);let C=null;try{C=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+ const key='bbsh3:'+tmMe()+':'+(shMgr()?1:0)+(DS2.shPj()?':'+DS2.shPj().slice().sort().join(','):'');let C=null;try{C=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
  const full=!C||C.v!==1||!C.full||Date.now()-C.full>20*3600e3;SH.ck=key;SH.full=full?Date.now():C.full;
  if(!full)SHC.forEach(c=>{const D=(C.d||{})[c]||{};Object.keys(D).forEach(id=>{try{SH.rem[c].set(id,DS2.shMk(id,D[id]))}catch(e){}});SH.T[c]=(C.t||{})[c]||0});
  const TS=firebase.firestore.Timestamp,FV=firebase.firestore.FieldValue;
- SHC.forEach(c=>{const col=SY.fs.collection(c);
+ SHC.forEach(c=>{const col=DS2.shCol(c);
+  if(c=='projects'&&DS2.shPj()){SH.un.push(col.onSnapshot(s=>{const m=new Map();s.docs.forEach(d=>{const x=d.data();if(x.del)return;try{m.set(d.id,DS2.shMk(d.id,x))}catch(e){}});SH.rem[c]=m;DS2.shGot(c)},DS2.shErr));return}
   if(c=='tsheets'&&!shMgr()){SH.un.push(col.where('e','==',tmMe()).onSnapshot(s=>{const m=new Map();s.docs.forEach(d=>{const x=d.data();if(x.del)return;try{m.set(d.id,DS2.shMk(d.id,x))}catch(e){}});SH.rem[c]=m;DS2.shGot(c)},DS2.shErr));return}
   const listen=()=>{SH.un.push(col.where('u','>=',TS.fromMillis(SH.T[c]||0)).onSnapshot(s=>{s.docChanges().forEach(ch=>{if(ch.type=='removed')return;const d=ch.doc,x=d.data({serverTimestamps:'estimate'}),u=DS2.shU(x);if(!x)return;if(!d.metadata.hasPendingWrites&&u>(SH.T[c]||0))SH.T[c]=u;if(x.del)SH.rem[c].delete(d.id);else try{SH.rem[c].set(d.id,DS2.shMk(d.id,x))}catch(e){}});DS2.shGot(c)},DS2.shErr))};
   if(!full){listen();return}
